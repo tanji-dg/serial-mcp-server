@@ -222,14 +222,10 @@ impl TimeUtils {
 pub struct Validator;
 
 impl Validator {
-    /// Validate baud rate
+    /// Validate baud rate — accept any non-zero value so that
+    /// non-standard rates (e.g. 12 Mbps) are passed through to the OS driver.
     pub fn validate_baud_rate(baud_rate: u32) -> Result<()> {
-        const VALID_BAUD_RATES: &[u32] = &[
-            300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 28800, 38400, 
-            57600, 115200, 230400, 460800, 921600
-        ];
-        
-        if VALID_BAUD_RATES.contains(&baud_rate) {
+        if baud_rate > 0 {
             Ok(())
         } else {
             Err(SerialError::InvalidBaudRate(baud_rate))

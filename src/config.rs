@@ -152,13 +152,8 @@ impl Config {
             }.into());
         }
 
-        let valid_baud_rates = [300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 28800, 38400, 57600, 115200, 230400, 460800, 921600];
-        if !valid_baud_rates.contains(&self.serial.default_baud_rate) {
-            return Err(ConfigError::InvalidValue {
-                field: "serial.default_baud_rate".to_string(),
-                value: self.serial.default_baud_rate.to_string(),
-            }.into());
-        }
+        // Accept any non-zero baud rate — non-standard rates are
+        // passed through to the OS serial driver.
 
         if self.serial.max_buffer_size == 0 {
             return Err(ConfigError::InvalidValue {

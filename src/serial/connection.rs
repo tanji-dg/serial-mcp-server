@@ -131,8 +131,9 @@ pub struct SerialConnection {
 
 impl SerialConnection {
     pub async fn new(config: ConnectionConfig) -> Result<Self, SerialError> {
-        // Validate baud rate
-        if config.baud_rate == 0 || config.baud_rate > 4_000_000 {
+        // Validate baud rate — only reject zero; let the OS driver handle
+        // non-standard rates (e.g. 12 Mbps over FTDI / CP2102N).
+        if config.baud_rate == 0 {
             return Err(SerialError::InvalidBaudRate(config.baud_rate));
         }
         
@@ -214,7 +215,7 @@ impl SerialConnection {
     
     pub async fn reconfigure(&self, new_baud_rate: Option<u32>) -> Result<(), SerialError> {
         if let Some(baud_rate) = new_baud_rate {
-            if baud_rate == 0 || baud_rate > 4_000_000 {
+            if baud_rate == 0 {
                 return Err(SerialError::InvalidBaudRate(baud_rate));
             }
             
